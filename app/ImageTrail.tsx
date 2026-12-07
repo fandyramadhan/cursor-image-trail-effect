@@ -25,13 +25,20 @@ type TrailItem = { id: number; x: number; y: number; src: string };
 
 export default function ImageTrail() {
   const [items, setItems] = useState<TrailItem[]>([]);
+  const root = useRef<HTMLDivElement>(null);
   const last = useRef({ x: 0, y: 0, set: false });
   const imgIndex = useRef(0);
   const idCounter = useRef(0);
 
   useEffect(() => {
+    // Scoped to the parent section (the hero) so the trail never covers later sections
+    const host = root.current?.parentElement;
+    if (!host) return;
+
     function handleMove(e: MouseEvent) {
-      const { clientX: x, clientY: y } = e;
+      const rect = host!.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
 
       if (!last.current.set) {
         last.current = { x, y, set: true };
@@ -52,14 +59,23 @@ export default function ImageTrail() {
       }, LIFETIME);
     }
 
-    window.addEventListener("mousemove", handleMove);
-    return () => window.removeEventListener("mousemove", handleMove);
+    function handleLeave() {
+      last.current.set = false;
+    }
+
+    host.addEventListener("mousemove", handleMove);
+    host.addEventListener("mouseleave", handleLeave);
+    return () => {
+      host.removeEventListener("mousemove", handleMove);
+      host.removeEventListener("mouseleave", handleLeave);
+    };
   }, []);
 
   return (
     <div
+      ref={root}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-[5] overflow-hidden"
     >
       <AnimatePresence>
         {items.map((it) => (

@@ -48,3 +48,7 @@ seq2.mjs
 
 # prompt docs (not published)
 img-trail.txt
+
+# video recordings
+/recordings
+*.mp4
