@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Oleo_Script, Nunito } from "next/font/google";
 import "./globals.css";
 
@@ -16,9 +16,40 @@ const nunito = Nunito({
   display: "swap",
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
+const TITLE = "CODESIGN — One System. Many Powerful Products.";
+const DESCRIPTION =
+  "One System. Many Powerful Products. Explore the CODESIGN ecosystem of products, built to work together.";
+
 export const metadata: Metadata = {
-  title: "CODESIGN — One System. Many Powerful Products.",
-  description: "One System. Many Powerful Products.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: "%s — CODESIGN" },
+  description: DESCRIPTION,
+  applicationName: "CODESIGN",
+  keywords: ["CODESIGN", "design system", "products", "ecosystem"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "CODESIGN",
+    title: TITLE,
+    description: DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    // site: "@codesign", // set your X handle here
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#BEF9A7",
 };
 
 export default function RootLayout({
